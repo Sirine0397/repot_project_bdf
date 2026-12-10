@@ -23,7 +23,11 @@ where airport_id is not null
   and latitude between -90 and 90
   and longitude between -180 and 180
 -- Keep a single row per airport if the source delivers duplicates
+<<<<<<< HEAD
 qualify row_number() over (
     partition by airport_id
     order by airport_name
 ) = 1
+=======
+qualify row_number() over (partition by airport_id order by airport_name) = 1
+>>>>>>> 1590beffe00e5d7bbe097c771d53103eae545908

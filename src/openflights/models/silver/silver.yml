@@ -1,0 +1,51 @@
+models:
+  - name: stg_airports
+    description: One row per airport, typed, with valid coordinates.
+    columns:
+      - name: airport_id
+        description: Identifier of the airport.
+        data_tests:
+          - unique
+          - not_null
+      - name: country
+        data_tests:
+          - not_null
+
+  - name: stg_airlines
+    description: One row per airline, the placeholder airline -1 removed.
+    columns:
+      - name: airline_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_routes
+    description: One row per valid route between two known and different airports.
+    columns:
+      - name: route_id
+        data_tests:
+          - unique
+          - not_null
+      - name: source_airport_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_airports')
+                field: airport_id
+      - name: destination_airport_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_airports')
+                field: airport_id
+      - name: stops
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: stg_routes_quarantine
+    description: Raw routes rejected from silver, with the reason of the rejection.

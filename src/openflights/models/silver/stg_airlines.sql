@@ -16,7 +16,11 @@ typed as (
 select *
 from typed
 where airline_id > 0
+<<<<<<< HEAD
 qualify row_number() over (
     partition by airline_id
     order by airline_name
 ) = 1
+=======
+qualify row_number() over (partition by airline_id order by airline_name) = 1
+>>>>>>> 1590beffe00e5d7bbe097c771d53103eae545908
