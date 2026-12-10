@@ -1,0 +1,9 @@
+openflights:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: openflights.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC

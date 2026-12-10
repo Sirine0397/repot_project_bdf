@@ -7,7 +7,9 @@ authors = [
     { name = "s-missoum-ece", email = "sirine.missoum@edu.ece.fr" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "dbt-duckdb>=1.11.1",
+]
 
 [project.scripts]
 download-openflights = "repot_project_bdf.download_openflights:main"
