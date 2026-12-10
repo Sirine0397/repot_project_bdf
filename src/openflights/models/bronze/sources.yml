@@ -1,0 +1,23 @@
+sources:
+  - name: bronze
+    description: >
+      Raw OpenFlights files (ODbL 1.0), uploaded unchanged to S3
+      by the Kubernetes Job. No header, \N for missing values.
+    tables:
+      - name: airports
+        description: One row per airport (airports.data).
+        config:
+          meta:
+            external_location: "read_csv('s3://{{ env_var('LAB_BUCKET_NAME') }}/bronze/openflights/airports.data', header = false, nullstr = '\\N', strict_mode = false, all_varchar = true, names = ['airport_id', 'name', 'city', 'country', 'iata', 'icao', 'latitude', 'longitude', 'altitude', 'timezone', 'dst', 'tz_database', 'type', 'source'])"
+
+      - name: airlines
+        description: One row per airline (airlines.data).
+        config:
+          meta:
+            external_location: "read_csv('s3://{{ env_var('LAB_BUCKET_NAME') }}/bronze/openflights/airlines.data', header = false, nullstr = '\\N', strict_mode = false, all_varchar = true, names = ['airline_id', 'name', 'alias', 'iata', 'icao', 'callsign', 'country', 'active'])"
+
+      - name: routes
+        description: One row per route operated by an airline between two airports (routes.data, June 2014).
+        config:
+          meta:
+            external_location: "read_csv('s3://{{ env_var('LAB_BUCKET_NAME') }}/bronze/openflights/routes.data', header = false, nullstr = '\\N', strict_mode = false, all_varchar = true, names = ['airline', 'airline_id', 'source_airport', 'source_airport_id', 'destination_airport', 'destination_airport_id', 'codeshare', 'stops', 'equipment'])"
