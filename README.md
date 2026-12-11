@@ -15,13 +15,13 @@ Amsterdam (232). 3,199 airports are ranked.
 ## Dataset
 
 OpenFlights (https://github.com/jpatokal/openflights, folder data), licence ODbL 1.0: airports, airlines
-and routes, 3.9 MB in total. Downloaded on 9 December 2026 and again on 11 December 2026.
+and routes, 3.9 MB in total.
 
 ## Pipeline
 
 OpenFlights → Kubernetes Job → S3 bronze → silver with dbt + DuckDB and with Spark (same results) →
 Iceberg tables registered in Polaris → gold tables and star schema with Trino → independent check with
-DuckDB from the raw files (0 differences).
+DuckDB from the raw files.
 
 ## Where the data is on S3
 
