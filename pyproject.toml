@@ -9,6 +9,8 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "dbt-duckdb>=1.11.1",
+    "pandas>=3.1.2",
+    "trino>=0.340.0",
 ]
 
 [project.scripts]
