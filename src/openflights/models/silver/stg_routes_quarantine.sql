@@ -7,12 +7,7 @@ with source as (
 ),
 
 airports as (
-<<<<<<< HEAD
-    select airport_id
-    from {{ ref('stg_airports') }}
-=======
     select airport_id from {{ ref('stg_airports') }}
->>>>>>> 1590beffe00e5d7bbe097c771d53103eae545908
 ),
 
 checked as (

@@ -40,6 +40,12 @@ models:
               arguments:
                 to: ref('stg_airports')
                 field: airport_id
+      - name: stops
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
 
   - name: stg_routes_quarantine
     description: Raw routes rejected from silver, with the reason of the rejection.
