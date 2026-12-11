@@ -44,10 +44,6 @@ role, kubectl, helm, uv and the S3 profile of Onyxia.
 6. Gold: run src/trino/gold_openflights.py, then src/trino/star_schema.py.
 7. Check: run src/verification/verify_gold.py, it should print VERIFICATION PASSED.
 
-Every step can be run again: the files and tables are overwritten. If you get 403 errors, the S3 keys have
-expired (after about 12 hours): paste the AWS script of Onyxia again and recreate the Secrets
-s3-credentials and polaris-s3.
-
 ## Who did what
 
 We both worked on the dbt project. Sirine also did the ingestion, the Spark silver and Polaris. Tanguy also
