@@ -1,45 +1,59 @@
 # World air route network: most connected airports
 
-**Authors:** MISSOUM Sirine, DE LONGEAUX Tanguy
+Big Data Framework final project, ECE ING4.
+Authors: MISSOUM Sirine and DE LONGEAUX Tanguy.
 
-**Problem statement.** Which airports are the most connected, measured by their number of distinct direct
-destinations? The answer is the gold table `airport_connectivity`, rebuilt from a star schema and verified
-independently from the raw files.
+## Our question
 
-**Dataset.** OpenFlights airports, airlines and routes, https://github.com/jpatokal/openflights (folder `data/`),
-license ODbL-1.0, downloaded on 2026-12-09 and reloaded on 2026-12-11, 3,901,269 bytes.
+Which airports in the world are the most connected? For each airport we count how many different airports
+you can reach with a direct flight. The answer is the gold table airport_connectivity. We rebuilt it from a
+star schema and checked it again from the raw files with another tool.
 
-**Prerequisites.** Onyxia `vscode-pyspark` service, image `inseefrlab/onyxia-vscode-pyspark:py3.13.15-spark4.1.1`,
-Kubernetes role `admin`, `kubectl`, `helm`, `uv` (Python 3.13) and the S3 profile `default` of Onyxia.
+Result: Frankfurt comes first with 239 direct destinations, then Paris-Charles de Gaulle (237) and
+Amsterdam (232). 3,199 airports are ranked.
+
+## Dataset
+
+OpenFlights (https://github.com/jpatokal/openflights, folder data), licence ODbL 1.0: airports, airlines
+and routes, 3.9 MB in total. Downloaded on 9 December 2026 and again on 11 December 2026.
 
 ## Pipeline
 
-```text
-OpenFlights ──Job──→ S3 bronze ──┬── dbt + DuckDB ──→ silver Parquet (same counts as Spark)
-                                 └── Spark ──→ silver Iceberg ──→ Polaris ──→ Trino ──→ gold Iceberg
-S3 bronze ──→ DuckDB check ←── compared with ── gold airport_connectivity  ⇒  VERIFICATION PASSED
-```
+OpenFlights → Kubernetes Job → S3 bronze → silver with dbt + DuckDB and with Spark (same results) →
+Iceberg tables registered in Polaris → gold tables and star schema with Trino → independent check with
+DuckDB from the raw files (0 differences).
 
-## S3 paths
+## Where the data is on S3
 
-Bucket = Onyxia namespace (`user-s-missoum-ece`; `user-t-delongeaux-ece` for the gold layer).
+The bucket is our Onyxia namespace: user-s-missoum-ece, and user-t-delongeaux-ece for the gold layer.
 
-- Raw: `s3://<bucket>/bronze/openflights/{airports,airlines,routes}.data`
-- Silver: `s3://<bucket>/silver/dbt/`, `s3://<bucket>/silver/spark/`, Iceberg `s3://<bucket>/warehouse/silver/`
-- Gold: Iceberg `s3://<bucket>/warehouse/gold/` (catalog Polaris, schema `gold` in Trino)
+- Raw files: bronze/openflights/ (airports.data, airlines.data, routes.data)
+- Silver: silver/dbt/ and silver/spark/ in Parquet, warehouse/silver/ in Iceberg
+- Gold: warehouse/gold/ in Iceberg (Polaris catalog, schema gold in Trino)
 
-## Reproduction
+## How to run it
 
-1. Bronze: create the ConfigMap `s3-config` and the Secret `s3-credentials`, then `kubectl apply -f k8s/job-upload-bronze.yaml`.
-2. Silver dbt: `cd src/openflights && uv run dbt build`.
-3. Silver Spark: `pyspark --master local[*] --driver-memory 1g --packages org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.11.0`,
-   then `exec(open("src/spark/silver_openflights.py").read())`.
-4. Polaris: `helm upgrade --install polaris k8s/polaris/deployment --wait`, then `exec(open("src/spark/register_polaris.py").read())`.
-5. Trino: `helm upgrade --install trino k8s/trino/deployment --wait`.
-6. Gold: `uv run python src/trino/gold_openflights.py`, then `uv run python src/trino/star_schema.py`.
-7. Verification: `uv run python src/verification/verify_gold.py` prints `VERIFICATION PASSED`.
+We used the Onyxia vscode-pyspark service with the image of the labs (py3.13.15-spark4.1.1), the admin
+role, kubectl, helm, uv and the S3 profile of Onyxia.
 
-Every step can be run again (overwrite, `createOrReplace`, tables dropped first). Expired S3 credentials: paste
-the AWS CLI script of Onyxia again, then recreate the Secrets `s3-credentials` and `polaris-s3`.
+1. Bronze: create the ConfigMap s3-config and the Secret s3-credentials, then apply k8s/job-upload-bronze.yaml.
+2. Silver with dbt: in src/openflights, run uv run dbt build (27 out of 27 should pass).
+3. Silver with Spark: start pyspark with the Iceberg package of the labs, then run src/spark/silver_openflights.py.
+4. Polaris: install the chart k8s/polaris/deployment with helm, then run src/spark/register_polaris.py in pyspark.
+5. Trino: install the chart k8s/trino/deployment with helm.
+6. Gold: run src/trino/gold_openflights.py, then src/trino/star_schema.py.
+7. Check: run src/verification/verify_gold.py, it should print VERIFICATION PASSED.
 
-**Evidence:** numbered screenshots in `evidence/` (namespace, date and time visible), referenced in the report.
+Every step can be run again: the files and tables are overwritten. If you get 403 errors, the S3 keys have
+expired (after about 12 hours): paste the AWS script of Onyxia again and recreate the Secrets
+s3-credentials and polaris-s3.
+
+## Who did what
+
+We both worked on the dbt project. Sirine also did the ingestion, the Spark silver and Polaris. Tanguy also
+did Trino, the gold layer, the star schema and the verification.
+
+## Evidence
+
+The screenshots are in the evidence folder (01_capture_bdf to 18_capture_bdf). Each one shows the
+namespace and the date, and they are listed in our report.
