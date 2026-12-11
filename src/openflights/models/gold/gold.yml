@@ -1,0 +1,25 @@
+models:
+  - name: fact_routes
+    description: Star schema fact table, one row per valid route, with distance and international flag.
+    columns:
+      - name: route_id
+        data_tests:
+          - unique
+          - not_null
+      - name: distance_km
+        data_tests:
+          - not_null
+
+  - name: gold_airport_connectivity
+    description: Airports ranked by number of distinct direct destinations.
+    columns:
+      - name: airport_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: gold_airline_hubs
+    description: Main hub of each airline with at least 50 operated routes, and the share of routes leaving from it.
+
+  - name: gold_data_quality
+    description: Number of rows affected by each data quality issue.
